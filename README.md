@@ -15,6 +15,10 @@ It only reads the clipboard. It does not read, change or touch the game.
    **Run anyway**. That appears for any downloaded script.
 3. Type the name you want on the map, then paste the room code or link you were given.
 
+**Using Microsoft Edge?** Edge holds back the download and says "isle-map.bat isn't commonly
+downloaded". In the downloads list, point at the file, click **...**, then **Keep**. In the box
+that opens, click **Show more**, then **Keep anyway**. After that, carry on from step 2.
+
 Nothing to install: it uses the PowerShell that comes with Windows.
 
 ### Linux
@@ -41,7 +45,7 @@ Keys while it is running:
 | --- | --- |
 | `N` | Change your name |
 | `R` | Change room, or type `NEW` to make one |
-| `O` | Open the map in your browser |
+| `O` | Open the map in your default browser (Edge, Chrome, Firefox, any of them) |
 | `P` | Pause or resume sharing your position |
 | `Q` | Quit |
 
