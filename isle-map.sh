@@ -1,5 +1,6 @@
 #!/bin/sh
-''''self="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
+'''':
+self="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 [ -t 0 ] || for term in "konsole -e" "gnome-terminal --" "xfce4-terminal -x" "xterm -e"; do
   command -v "${term%% *}" >/dev/null 2>&1 && exec $term sh "$self" "$@"
 done
