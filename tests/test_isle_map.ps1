@@ -42,6 +42,8 @@ foreach ($text in '', 'abc', 'not a room!', 'https://www.islemaps.com/') {
 
 Assert-Equal (ConvertTo-CleanName "  Rex$([char]7)`n ") 'Rex' 'name is trimmed and stripped'
 Assert-Equal (ConvertTo-CleanName ('x' * 100)).Length 24 'name length limit'
+$hostile = "$([char]27)]0;owned$([char]7)Rex$([char]27)[2J$([char]0x9b)31m"
+Assert-Equal (ConvertTo-CleanName $hostile) ']0;ownedRex[2J31m' 'terminal escape codes are stripped'
 Assert-Equal ($null -eq (ConvertTo-CleanName " `t`n")) $true 'blank name'
 
 if ($script:failures) { Write-Host "$($script:failures) failed"; exit 1 }

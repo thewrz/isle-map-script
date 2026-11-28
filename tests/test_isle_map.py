@@ -1,7 +1,10 @@
 """Behaviour tests for the Python half of isle-map.sh."""
 
+import contextlib
 import importlib.machinery
 import importlib.util
+import io
+import json
 import unittest
 from pathlib import Path
 
@@ -70,6 +73,26 @@ class CleanNameTest(unittest.TestCase):
 
     def test_blank_name_is_none(self):
         self.assertIsNone(isle_map.clean_name(" \t\n"))
+
+
+class RoomEventTest(unittest.TestCase):
+    def announce(self, username):
+        bridge = isle_map.Bridge.__new__(isle_map.Bridge)
+        bridge.config = {"userId": "me"}
+        event = {"type": "participant_joined", "userId": "them", "username": username}
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            bridge.on_message(json.dumps(event))
+        return printed.getvalue()
+
+    def test_terminal_escape_codes_in_other_players_names_are_not_printed(self):
+        line = self.announce("\x1b]0;owned\x07Rex\x1b[2J\x9b31m")
+        self.assertIn("]0;ownedRex[2J31m joined the room.", line)
+        self.assertFalse(set(line) & {"\x1b", "\x07", "\x9b"})
+
+    def test_missing_or_non_text_name_falls_back(self):
+        self.assertIn("Someone joined the room.", self.announce(""))
+        self.assertIn("123 joined the room.", self.announce(123))
 
 
 class FrameCodecTest(unittest.TestCase):

@@ -1,8 +1,10 @@
 #!/bin/sh
-''''[ -t 0 ] || for term in "konsole -e" "gnome-terminal --" "xfce4-terminal -x" "xterm -e"; do
-  command -v "${term%% *}" >/dev/null 2>&1 && exec $term "$0" "$@"
+'''':
+self="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
+[ -t 0 ] || for term in "konsole -e" "gnome-terminal --" "xfce4-terminal -x" "xterm -e"; do
+  command -v "${term%% *}" >/dev/null 2>&1 && exec $term sh "$self" "$@"
 done
-command -v python3 >/dev/null 2>&1 && exec python3 "$0" "$@"
+command -v python3 >/dev/null 2>&1 && exec python3 "$self" "$@"
 echo "Isle Map Bridge needs Python 3. Install it with your package manager." >&2
 exit 1
 '''
@@ -39,7 +41,7 @@ from urllib.parse import urlencode
 DEFAULT_ROOM = ""
 
 HOST = "www.islemaps.com"
-USER_AGENT = "isle-map-bridge/1.0"
+USER_AGENT = "isle-map-bridge/1.0.1"
 CLIPBOARD_POLL_SECONDS = 1.0
 MIN_SEND_GAP_SECONDS = 2.5  # the site's own page enforces 2 s
 PING_SECONDS = 30.0
@@ -438,11 +440,12 @@ class Bridge:
             event = json.loads(text)
         except ValueError:
             return
-        if event.get("userId") == self.config["userId"]:
+        if not isinstance(event, dict) or event.get("userId") == self.config["userId"]:
             return
         labels = {"participant_joined": "joined", "participant_left": "left"}
         if event.get("type") in labels:
-            say(f"{event.get('username', 'Someone')} {labels[event['type']]} the room.")
+            who = clean_name(str(event.get("username", ""))) or "Someone"  # untrusted text
+            say(f"{who} {labels[event['type']]} the room.")
 
     def check_clipboard(self):
         text = read_clipboard(self.clipboard)
