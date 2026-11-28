@@ -28,7 +28,7 @@ $DefaultRoom = ''
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'   # no download progress bars over the menu
 $MapHost = 'www.islemaps.com'
-$UserAgent = 'isle-map-bridge/1.0'
+$UserAgent = 'isle-map-bridge/1.0.1'
 $ClipboardPollSeconds = 1.0
 $MinSendGapSeconds = 2.5   # the site's own page enforces 2 s
 $MaxBackoffSeconds = 60.0
@@ -66,7 +66,7 @@ function ConvertTo-RoomCode([string]$Text) {
 }
 
 function ConvertTo-CleanName([string]$Text) {
-    $name = ($Text -replace '[\x00-\x1f\x7f]', '').Trim()
+    $name = ($Text -replace '[\x00-\x1f\x7f-\x9f]', '').Trim()
     if ($name.Length -gt $MaxNameLength) { $name = $name.Substring(0, $MaxNameLength).Trim() }
     if ($name) { return $name }
     return $null
@@ -220,8 +220,10 @@ function Disconnect-Bridge($Bridge) {
 function Show-RoomEvent($Bridge, [string]$Json) {
     try { $roomEvent = $Json | ConvertFrom-Json } catch { return }
     if ($roomEvent.userId -eq $Bridge.Config.userId) { return }
-    if ($roomEvent.type -eq 'participant_joined') { Say "$($roomEvent.username) joined the room." }
-    if ($roomEvent.type -eq 'participant_left') { Say "$($roomEvent.username) left the room." }
+    $who = ConvertTo-CleanName ([string]$roomEvent.username)   # untrusted text from the room
+    if (-not $who) { $who = 'Someone' }
+    if ($roomEvent.type -eq 'participant_joined') { Say "$who joined the room." }
+    if ($roomEvent.type -eq 'participant_left') { Say "$who left the room." }
 }
 
 # Drains whatever has arrived without waiting; throws when the server hangs up.
